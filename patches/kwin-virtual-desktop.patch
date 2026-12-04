@@ -313,10 +313,7 @@
  }
  
  void WindowScreenCastSource::setRenderCursor(bool enable)
-@@ -132,10 +341,23 @@
-     auto renderer = scene->renderer(m_renderDevice);
- 
-     renderer->beginFrame(renderTarget, viewport);
+@@ -137,7 +346,20 @@
 -    glClearColor(0.0, 0.0, 0.0, 0.0);
 +    glClearColor(0.0, 0.0, 0.0, m_desktopCapture ? 1.0 : 0.0);
      glClear(GL_COLOR_BUFFER_BIT);
@@ -339,7 +336,7 @@
              return {};
          }
      }
-@@ -150,7 +372,7 @@
+@@ -152,7 +374,7 @@
  
  uint WindowScreenCastSource::refreshRate() const
  {
@@ -348,7 +345,7 @@
  }
  
  void WindowScreenCastSource::pause()
-@@ -163,11 +385,22 @@
+@@ -165,11 +387,22 @@
          unwatch(window);
      }
      m_active = false;
@@ -371,7 +368,7 @@
          return;
      }
  
-@@ -175,14 +408,18 @@
+@@ -177,14 +410,18 @@
          watch(window);
      }
      Q_EMIT frame();
@@ -393,7 +390,7 @@
      }
  
      if (!boundingRect().intersects(cursor->geometry())) {
-@@ -204,6 +441,9 @@
+@@ -206,6 +443,9 @@
  
  RectF WindowScreenCastSource::boundingRect() const
  {

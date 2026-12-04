@@ -27,12 +27,12 @@ def replace_once(text, pattern, replacement):
 
 def build_srpm(source, name, revision, out):
     subprocess.run(["rpm", "-K", "--nosignature", source], check=True)
-    package, version = rpm_query(source, r"%{NAME} %{VERSION}").split()
+    package = rpm_query(source, "%{NAME}")
     if package != name or rpm_query(source, "%{SOURCEPACKAGE}") != "1":
         raise ValueError(f"Expected an official Fedora source RPM for {name}: {source}")
 
-    patch = f"{name}-{version}-virtual-desktop-v4.patch"
-    protocol_patch = "plasma-wayland-protocols-virtual-desktop-v4.patch"
+    patch = f"{name}-virtual-desktop.patch"
+    protocol_patch = "plasma-wayland-protocols-virtual-desktop.patch"
     cmake_dir = "src/wayland" if name == "kwin" else "src"
 
     with TemporaryDirectory(prefix=f"vdesktop-{name}-") as directory:
@@ -48,7 +48,7 @@ def build_srpm(source, name, revision, out):
                 raise ValueError(f"Could not unpack {source}")
 
         spec_file = sources / f"{name}.spec"
-        spec = spec_file.read_text()
+        spec = "%global _default_patch_fuzz 0\n" + spec_file.read_text()
         spec = replace_once(
             spec, r"^(Release:[ \t]*[0-9]+)(%\{\?dist\})[ \t]*$",
             rf"\g<1>.{revision}\g<2>.vdesktop",
@@ -80,7 +80,7 @@ sed -i 's|${{PLASMA_WAYLAND_PROTOCOLS_DIR}}/{PROTOCOL}|${{CMAKE_CURRENT_SOURCE_D
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare two v4 source RPMs for Fedora 45 Copr.")
+    parser = argparse.ArgumentParser(description="Prepare the patched source RPMs for Fedora 45.")
     parser.add_argument("kwin", type=Path)
     parser.add_argument("portal", type=Path)
     parser.add_argument("--revision", type=int, default=5)
