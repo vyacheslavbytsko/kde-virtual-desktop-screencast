@@ -40,7 +40,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           changed=$(git status --porcelain -- packaging/fedora/upstream-srpms.sha256)
           if [[ -z $changed ]]; then
-            echo 'The Fedora source packages are already up to date.'
+            echo 'No source revision changes to build.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'

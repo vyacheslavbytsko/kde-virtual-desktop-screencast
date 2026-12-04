@@ -48,11 +48,19 @@ def main():
         _, old_version, old_release = previous[name]
         if rpm.labelCompare(("0", version, release), ("0", old_version, old_release)) < 0:
             raise ValueError(f"Fedora mirror is older than the recorded revision: {filename}")
-        if not (ROOT / "patches" / f"{name}-{version}-virtual-desktop-v4.patch").is_file():
-            raise ValueError(f"{filename} needs a v4 patch before this version can be built")
     versions = {version for _, version, _ in candidates.values()}
     if len(versions) != 1:
-        raise ValueError("Waiting for matching Plasma versions in Fedora's stable repositories")
+        print("::notice::Waiting for matching Plasma versions in Fedora's stable repositories.")
+        return
+
+    missing_patches = [
+        filename
+        for name, (filename, version, _) in candidates.items()
+        if not (ROOT / "patches" / f"{name}-{version}-virtual-desktop-v4.patch").is_file()
+    ]
+    if missing_patches:
+        print(f"::notice::Waiting for compatible screencast patches for: {', '.join(missing_patches)}")
+        return
 
     lines = []
     with TemporaryDirectory(prefix="fedora45-srpms-") as directory:
